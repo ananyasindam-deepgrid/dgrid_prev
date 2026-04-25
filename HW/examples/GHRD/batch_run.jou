@@ -1,0 +1,13 @@
+#-----------------------------------------------------------
+# Vivado v2022.2 (64-bit)
+# SW Build 3671981 on Fri Oct 14 05:00:03 MDT 2022
+# IP Build 3669848 on Fri Oct 14 08:30:02 MDT 2022
+# Start of session at: Mon Mar 30 18:12:41 2026
+# Process ID: 47284
+# Current directory: C:/Users/SIDDHARTHA
+# Command line: vivado.exe -mode batch -source E:/dgrid/ztachip/HW/examples/GHRD/run_synth_impl.tcl -log E:/dgrid/ztachip/HW/examples/GHRD/batch_run.log -journal E:/dgrid/ztachip/HW/examples/GHRD/batch_run.jou
+# Log file: E:/dgrid/ztachip/HW/examples/GHRD/batch_run.log
+# Journal file: E:/dgrid/ztachip/HW/examples/GHRD/batch_run.jou
+# Running On: Siddhartha-PC, OS: Windows, CPU Frequency: 2803 MHz, CPU Physical cores: 4, Host memory: 16936 MB
+#-----------------------------------------------------------
+source E:/dgrid/ztachip/HW/examples/GHRD/run_synth_impl.tcl

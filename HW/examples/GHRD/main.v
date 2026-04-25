@@ -66,9 +66,14 @@ module main(
    output         ddr3_sdram_we_n,
    
    // UART signals
-   
+
    output         UART_TXD,
    input          UART_RXD,
+
+   // UART1 signals (CAN bridge - WS-TTL-CAN module)
+
+   output         UART1_TXD,
+   input          UART1_RXD,
    
    // GPIO signals
    
@@ -198,6 +203,9 @@ module main(
 
       .UART_TXD(UART_TXD),
       .UART_RXD(UART_RXD),
+
+      .UART1_TXD(UART1_TXD),
+      .UART1_RXD(UART1_RXD),
 
       .VGA_HS_O(VGA_HS_O),
       .VGA_VS_O(VGA_VS_O),

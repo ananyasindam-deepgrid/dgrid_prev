@@ -485,6 +485,14 @@ constant mu_opcode_shr_c                :STD_LOGIC_VECTOR(mu_instruction_oc_widt
 constant mu_opcode_shra_c               :STD_LOGIC_VECTOR(mu_instruction_oc_width_c-1 DOWNTO 0):="10110"; -- Shift operation on accumulator
 constant mu_opcode_fm_c                 :STD_LOGIC_VECTOR(mu_instruction_oc_width_c-1 DOWNTO 0):="11000"; -- ACC=ACC+X1*X2
 
+--------
+-- MUL and MAXPOOL2D
+--------
+
+constant mu_opcode_mul_elem_c           :STD_LOGIC_VECTOR(mu_instruction_oc_width_c-1 DOWNTO 0):="01110";
+constant mu_opcode_max_c                :STD_LOGIC_VECTOR(mu_instruction_oc_width_c-1 DOWNTO 0):="10111";
+constant mu_opcode_min_c                :STD_LOGIC_VECTOR(mu_instruction_oc_width_c-1 DOWNTO 0):="01101";
+
 --- Fused multiply add-sub opcode definition
 constant fm_oc_hi_c                     :integer:=4;
 constant fm_oc_lo_c                     :integer:=3;
@@ -1208,6 +1216,15 @@ constant apb_uart_write_avail_c:integer:=72;
 constant apb_time_get_c:integer:=76;
 
 constant apb_time2_get_c:integer:=80;
+
+-- UART1 (CAN bridge) APB register addresses
+constant apb_uart1_read_c:integer:=84;
+
+constant apb_uart1_write_c:integer:=88;
+
+constant apb_uart1_read_avail_c:integer:=92;
+
+constant apb_uart1_write_avail_c:integer:=96;
 
 ---------------------------------------------------------------------------
 --                       Function definition
@@ -4970,7 +4987,12 @@ component soc_base is
 
         UART_TXD        :OUT STD_LOGIC;
         UART_RXD        :IN STD_LOGIC;
-   
+
+        -- UART1 signals (CAN bridge)
+
+        UART1_TXD       :OUT STD_LOGIC;
+        UART1_RXD       :IN STD_LOGIC;
+
         -- VGA signals
 
         SIGNAL VGA_HS_O :OUT STD_LOGIC;
@@ -5411,14 +5433,18 @@ end component;
 
 component UART is
     generic (
-        BAUD_RATE : positive
+        BAUD_RATE       : positive;
+        APB_REG_READ        : integer := apb_uart_read_c;
+        APB_REG_WRITE       : integer := apb_uart_write_c;
+        APB_REG_READ_AVAIL  : integer := apb_uart_read_avail_c;
+        APB_REG_WRITE_AVAIL : integer := apb_uart_write_avail_c;
+        FIFO_DEPTH_G        : integer := 8
     );
     Port ( 
         signal clock_in              : IN  std_logic;
         signal reset_in              : IN  std_logic;
         signal uart_rx_in            : IN  std_logic;
         signal uart_tx_out           : OUT  std_logic;
-
         signal apb_paddr             : IN STD_LOGIC_VECTOR(19 downto 0);
         signal apb_penable           : IN STD_LOGIC;
         signal apb_pready            : OUT STD_LOGIC;

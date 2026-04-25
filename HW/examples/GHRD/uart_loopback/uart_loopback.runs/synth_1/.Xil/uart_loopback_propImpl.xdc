@@ -1,0 +1,7 @@
+set_property SRC_FILE_INFO {cfile:F:/dgrid/ztachip/HW/examples/GHRD/uart_loopback/uart_loopback.srcs/constrs_1/new/clock.xdc rfile:../../../uart_loopback.srcs/constrs_1/new/clock.xdc id:1} [current_design]
+set_property src_info {type:XDC file:1 line:2 export:INPUT save:INPUT read:READ} [current_design]
+set_property PACKAGE_PIN E3 [get_ports clk]
+set_property src_info {type:XDC file:1 line:6 export:INPUT save:INPUT read:READ} [current_design]
+set_property PACKAGE_PIN A9 [get_ports rx]
+set_property src_info {type:XDC file:1 line:10 export:INPUT save:INPUT read:READ} [current_design]
+set_property PACKAGE_PIN D10 [get_ports tx]

@@ -24,9 +24,14 @@ use work.ztachip_pkg.all;
 
 entity UART is
    generic (
-      BAUD_RATE : positive
+      BAUD_RATE : positive;
+      APB_REG_READ        : integer := apb_uart_read_c;
+      APB_REG_WRITE       : integer := apb_uart_write_c;
+      APB_REG_READ_AVAIL  : integer := apb_uart_read_avail_c;
+      APB_REG_WRITE_AVAIL : integer := apb_uart_write_avail_c;
+      FIFO_DEPTH_G        : integer := 8
    );
-   Port ( 
+   Port (
       signal clock_in              : IN  std_logic;
       signal reset_in              : IN  std_logic;
       signal uart_rx_in            : IN  std_logic;
@@ -44,7 +49,7 @@ end UART;
 
 architecture Behavioral of UART is
 
-   constant FIFO_DEPTH:integer:=8;
+   constant FIFO_DEPTH:integer:=FIFO_DEPTH_G;
 
    constant TICKS_PER_BIT : integer := main_clock_c / BAUD_RATE;
    -- RX
@@ -95,13 +100,13 @@ architecture Behavioral of UART is
    signal TX_r:std_logic:='1';
 begin
 
-match_read <= apb_penable when (apb_paddr(apb_addr_len_c-1 downto 0)=std_logic_vector(to_unsigned(apb_uart_read_c,apb_addr_len_c))) else '0';
+match_read <= apb_penable when (apb_paddr(apb_addr_len_c-1 downto 0)=std_logic_vector(to_unsigned(APB_REG_READ,apb_addr_len_c))) else '0';
 
-match_read_avail <= apb_penable when (apb_paddr(apb_addr_len_c-1 downto 0)=std_logic_vector(to_unsigned(apb_uart_read_avail_c,apb_addr_len_c))) else '0';
+match_read_avail <= apb_penable when (apb_paddr(apb_addr_len_c-1 downto 0)=std_logic_vector(to_unsigned(APB_REG_READ_AVAIL,apb_addr_len_c))) else '0';
 
-match_write <= apb_penable when (apb_paddr(apb_addr_len_c-1 downto 0)=std_logic_vector(to_unsigned(apb_uart_write_c,apb_addr_len_c))) else '0';
+match_write <= apb_penable when (apb_paddr(apb_addr_len_c-1 downto 0)=std_logic_vector(to_unsigned(APB_REG_WRITE,apb_addr_len_c))) else '0';
 
-match_write_avail <= apb_penable when (apb_paddr(apb_addr_len_c-1 downto 0)=std_logic_vector(to_unsigned(apb_uart_write_avail_c,apb_addr_len_c))) else '0';
+match_write_avail <= apb_penable when (apb_paddr(apb_addr_len_c-1 downto 0)=std_logic_vector(to_unsigned(APB_REG_WRITE_AVAIL,apb_addr_len_c))) else '0';
 
 match <= match_read or match_read_avail or match_write or match_write_avail;
 

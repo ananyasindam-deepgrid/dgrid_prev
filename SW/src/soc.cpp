@@ -188,3 +188,23 @@ int UartWriteAvailable() {
    return (int)APB[APB_UART_WRITE_AVAIL];
 }
 
+//-----------------------------------------
+// UART1 (CAN bridge) driver functions
+//-----------------------------------------
+
+uint8_t Uart1Read() {
+   return (uint8_t)APB[APB_UART1_READ];
+}
+
+void Uart1Write(uint8_t ch) {
+   APB[APB_UART1_WRITE]=(uint32_t)ch;
+}
+
+int Uart1ReadAvailable() {
+   return (int)APB[APB_UART1_READ_AVAIL];
+}
+
+int Uart1WriteAvailable() {
+   return (int)APB[APB_UART1_WRITE_AVAIL];
+}
+

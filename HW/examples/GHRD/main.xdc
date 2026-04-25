@@ -16,6 +16,10 @@ set_property -dict {PACKAGE_PIN A9 IOSTANDARD LVCMOS33} [get_ports UART_RXD]
 #set_property -dict {PACKAGE_PIN D10 IOSTANDARD LVCMOS33} [get_ports UART_TXD]
 #set_property -dict {PACKAGE_PIN A9 IOSTANDARD LVCMOS33} [get_ports UART_RXD]
 
+## UART1 for CAN bridge (WS-TTL-CAN module) - Pmod JB pins 9,10
+set_property -dict {PACKAGE_PIN K15 IOSTANDARD LVCMOS33} [get_ports UART1_TXD]
+set_property -dict {PACKAGE_PIN J15 IOSTANDARD LVCMOS33} [get_ports UART1_RXD]
+
 set_property -dict {PACKAGE_PIN D9 IOSTANDARD LVCMOS33} [get_ports {pushbutton[0]}]
 set_property -dict {PACKAGE_PIN C9 IOSTANDARD LVCMOS33} [get_ports {pushbutton[1]}]
 set_property -dict {PACKAGE_PIN B9 IOSTANDARD LVCMOS33} [get_ports {pushbutton[2]}]
@@ -98,8 +102,7 @@ set_property C_ENABLE_CLK_DIVIDER false [get_debug_cores dbg_hub]
 set_property C_USER_SCAN_CHAIN 1 [get_debug_cores dbg_hub]
 connect_debug_port dbg_hub/clk [get_nets clk]
 
-set_false_path -from [filter [all_fanout -from [get_ports clka]
--flat -endpoints_only] {IS_LEAF}] -through [get_pins -of_objects
+set_false_path -from [filter [all_fanout -from [get_ports clka]] {IS_LEAF}] -through [get_pins -of_objects
 [get_cells -hier * -filter {PRIMITIVE_SUBGROUP==LUTRAM ||
 PRIMITIVE_SUBGROUP==dram || PRIMITIVE_SUBGROUP==drom}]
 -filter {DIRECTION==OUT}]

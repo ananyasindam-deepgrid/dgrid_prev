@@ -33,7 +33,7 @@
 
 //#define NUM_PCORE 4  
 
-#define NUM_PCORE 8  
+#define NUM_PCORE 10  
 
 //---------------------------------------------------------------
 // Max tensor size in log2

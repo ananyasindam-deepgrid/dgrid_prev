@@ -92,6 +92,11 @@ entity soc_base is
    UART_TXD        :OUT STD_LOGIC;
    UART_RXD        :IN STD_LOGIC;
 
+   -- UART1 signals (CAN bridge)
+
+   UART1_TXD       :OUT STD_LOGIC;
+   UART1_RXD       :IN STD_LOGIC;
+
    -- VGA signals
    
    SIGNAL VGA_HS_O :OUT STD_LOGIC;
@@ -1537,7 +1542,7 @@ gpio_inst:gpio
       button_in=>igpio
    );
 
-UART_INST:UART 
+UART_INST: entity work.UART
    generic map(
       BAUD_RATE=>115200
       )
@@ -1546,6 +1551,34 @@ UART_INST:UART
       reset_in=>'1',
       uart_rx_in=>UART_RXD,
       uart_tx_out=>UART_TXD,
+      apb_paddr=>APB_PADDR,
+      apb_penable=>APB_PENABLE,
+      apb_pready=>APB_PREADY,
+      apb_pwrite=>APB_PWRITE,
+      apb_pwdata=>APB_PWDATA,
+      apb_prdata=>APB_PRDATA,
+      apb_pslverror=>APB_PSLVERROR
+   );
+
+-----------
+-- UART1 for CAN bridge (WS-TTL-CAN module)
+-- 256-entry deep FIFOs (FIFO_DEPTH=8 means 2^8=256 entries)
+-----------
+
+UART1_INST: entity work.UART
+   generic map(
+      BAUD_RATE=>115200,
+      APB_REG_READ=>84,
+      APB_REG_WRITE=>88,
+      APB_REG_READ_AVAIL=>92,
+      APB_REG_WRITE_AVAIL=>96,
+      FIFO_DEPTH_G=>8
+      )
+   port map(
+      clock_in=>clk_main,
+      reset_in=>'1',
+      uart_rx_in=>UART1_RXD,
+      uart_tx_out=>UART1_TXD,
       apb_paddr=>APB_PADDR,
       apb_penable=>APB_PENABLE,
       apb_pready=>APB_PREADY,

@@ -1,4 +1,4 @@
-create_project ztachip . -part xc7a100tcsg324-1
+create_project ztachip . -part xc7a100tcsg324-1 -force
 
 read_verilog main.v
 read_verilog ../../riscv/xilinx_jtag/riscv.v

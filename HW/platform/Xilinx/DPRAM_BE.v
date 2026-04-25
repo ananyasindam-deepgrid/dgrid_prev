@@ -60,7 +60,7 @@ xpm_memory_sdpram #(
     .SIM_ASSERT_CHK(0), // DECIMAL; 0=disable simulation messages, 1=enable simulation messages
     .USE_EMBEDDED_CONSTRAINT(0), // DECIMAL
     .USE_MEM_INIT(1), // DECIMAL
-    .USE_MEM_INIT_MMI(0), // DECIMAL
+    .USE_MEM_INIT_MMI(1), // DECIMAL - enabled for updatemem firmware embedding
     .WAKEUP_TIME("disable_sleep"), // String
     .WRITE_DATA_WIDTH_A(width_a), // DECIMAL
     .WRITE_MODE_B("no_change"), // String

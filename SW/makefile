@@ -14,6 +14,8 @@ LLM_TEST=no
 
 VISION_TEST=yes
 
+CAN_TEST=no
+
 
 #DEBUG=yes
 DEBUG=no
@@ -73,14 +75,23 @@ SRCS = 	base/newlib.c \
 	thirdparty/FatFs/ff.c \
 	src/sdmm.c \
 	src/chat.cpp \
-	src/soc.cpp
+	src/soc.cpp \
+	src/can_bridge.cpp
 
 OBJDIR = build
 
 INC  =
 LIBS = 
 LIBSINC = -L$(OBJDIR)
+## For standalone SD card boot, set STANDALONE=yes and CAN_TEST=yes
+## This uses linker_standalone.ld which puts everything in DDR
+STANDALONE=no
+
+ifeq ($(STANDALONE),yes)
+LDSCRIPT = linker_standalone.ld
+else
 LDSCRIPT = linker.ld
+endif
 
 #include ../../../resources/gcc.mk
 # Set it to yes if you are using the sifive precompiled GCC pack
@@ -130,6 +141,10 @@ endif
 
 ifeq ($(VISION_TEST),yes)
 	CFLAGS += -DZTACHIP_VISION_TEST
+endif
+
+ifeq ($(CAN_TEST),yes)
+	CFLAGS += -DZTACHIP_CAN_TEST
 endif
 
 CFLAGS += -I./apps/nn/flatbuffer

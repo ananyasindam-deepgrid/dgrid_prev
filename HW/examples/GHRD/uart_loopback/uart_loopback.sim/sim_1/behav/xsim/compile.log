@@ -1,0 +1,4 @@
+INFO: [VRFC 10-2263] Analyzing Verilog file "F:/dgrid/ztachip/HW/examples/GHRD/uart_loopback/uart_loopback.srcs/sources_1/new/uart.v" into library xil_defaultlib
+INFO: [VRFC 10-311] analyzing module uart_loopback
+INFO: [VRFC 10-2263] Analyzing Verilog file "F:/dgrid/ztachip/HW/examples/GHRD/uart_loopback/uart_loopback.sim/sim_1/behav/xsim/glbl.v" into library xil_defaultlib
+INFO: [VRFC 10-311] analyzing module glbl

@@ -3,6 +3,7 @@
 #include "../base/ztalib.h"
 #include "../apps/gdi/gdi.h"
 #include "soc.h"
+#include "can_bridge.h"
 
 extern "C"
 {
@@ -58,6 +59,52 @@ int main() {
    CameraInit(WEBCAM_WIDTH,WEBCAM_HEIGHT);
    for(;;) {
       vision_ai();
+   }
+#endif
+
+#ifdef ZTACHIP_CAN_TEST
+   // CAN bridge control loop
+   // Autonomously communicates with WS-TTL-CAN module via UART1
+   // All received CAN frames are logged to DDR memory
+   {
+      CanFrame_t rx, tx;
+      uint32_t last_tick;
+      uint32_t frame_count = 0;
+
+      CanBridgeInit();
+      last_tick = TimeGet();
+
+      // Blink LED to indicate CAN mode active
+      LedSetState(0x05);
+
+      printf("CAN bridge started. Log at DDR addr: 0x%08x\n",
+             (unsigned int)CanLogGetPtr());
+
+      for (;;) {
+         // --- Receive any incoming CAN frames and log to DDR ---
+         if (CanReceive(&rx)) {
+            CanLogFrame(&rx);
+            frame_count++;
+            // Toggle LED[0] on each received frame
+            LedSetState(frame_count & 1);
+         }
+
+         // --- Periodic TX: send a heartbeat/request frame every 100ms ---
+         if ((TimeGet() - last_tick) >= 100000) {
+            last_tick = TimeGet();
+            tx.can_id = 0x00000601;   // Configure to match your motor controller
+            tx.dlc    = 8;
+            tx.data[0] = 0x01;        // Command byte (customize as needed)
+            tx.data[1] = 0x00;
+            tx.data[2] = 0x00;
+            tx.data[3] = 0x00;
+            tx.data[4] = 0x00;
+            tx.data[5] = 0x00;
+            tx.data[6] = 0x00;
+            tx.data[7] = 0x00;
+            CanSend(&tx);
+         }
+      }
    }
 #endif
     return 0;

@@ -85,6 +85,15 @@ signal x1_r:STD_LOGIC_VECTOR (register_width_c-1 DOWNTO 0);
 signal x2_r:STD_LOGIC_VECTOR (register_width_c-1 DOWNTO 0);
 signal x_scalar_r:STD_LOGIC_VECTOR (register_width_c-1 DOWNTO 0);
 
+-- Additional pipeline stages for x1 and x2 to support max/min operations
+signal x1_rr : STD_LOGIC_VECTOR(register_width_c-1 DOWNTO 0);
+signal x1_rrr : STD_LOGIC_VECTOR(register_width_c-1 DOWNTO 0);
+signal x1_rrrr : STD_LOGIC_VECTOR(register_width_c-1 DOWNTO 0);
+
+signal x2_rr : STD_LOGIC_VECTOR(register_width_c-1 DOWNTO 0);
+signal x2_rrr : STD_LOGIC_VECTOR(register_width_c-1 DOWNTO 0);
+signal x2_rrrr : STD_LOGIC_VECTOR(register_width_c-1 DOWNTO 0);
+
 -- SHIFT operation
 
 constant shift_width_depth_c:integer:=2;
@@ -199,6 +208,30 @@ begin
    elsif(mu_opcode_rrrr=mu_opcode_msb4_c) then
       y3_r(3 downto 0) <= y_shift_r(7 downto 4);
       y3_r(y3_r'length-1 downto 4) <= (others=>y_shift_r(7));
+   
+      -- NEW: MaxPool operation - select maximum
+   elsif(mu_opcode_rrrr=mu_opcode_max_c) then
+   -- y_shift_r contains (x1 - x2)
+   -- If result is non-negative, x1 >= x2, else x2 > x1
+   if y_shift_r(accumulator_width_c-1) = '0' then
+      y3_r <= x1_rrrr;  -- x1 is the maximum
+   else
+      y3_r <= x2_rrrr;  -- x2 is the maximum
+   end if;
+   
+   -- NEW: MinPool operation - select minimum
+   elsif(mu_opcode_rrrr=mu_opcode_min_c) then
+      -- y_shift_r contains (x1 - x2)
+      -- If result is negative, x1 < x2, else x2 <= x1
+   if y_shift_r(accumulator_width_c-1) = '1' then
+      y3_r <= x1_rrrr;  -- x1 is the minimum
+   else
+      y3_r <= x2_rrrr;  -- x2 is the minimum
+   end if;
+   
+   -- NEW: Element-wise multiply - output multiply result directly
+   elsif(mu_opcode_rrrr=mu_opcode_mul_elem_c) then
+      y3_r <= saturation(y_shift_r);
    else
       y3_r <= saturation(y_shift_r);
    end if;
@@ -282,10 +315,20 @@ begin
       mul_x2_r <= (others=>'0');
    else
    if clock_in'event and clock_in='1' then
-      if mu_opcode_in=mu_opcode_mul_c then
+      -- Element-wise multiply: multiply x1 by x2 (no accumulation)
+      if mu_opcode_in=mu_opcode_mul_elem_c then
          mul_x2_r <= x1_in;
+         
+      elsif mu_opcode_in=mu_opcode_mul_c then
+         mul_x2_r <= x1_in;
+
       elsif mu_opcode_in(fm_oc_hi_c downto fm_oc_lo_c)=mu_opcode_fm_c(fm_oc_hi_c downto fm_oc_lo_c) then
          mul_x2_r <= x1_in;
+
+      -- For max/min operations, don't multiply (will use subtraction)
+      -- elsif mu_opcode_in=mu_opcode_max_c or mu_opcode_in=mu_opcode_min_c then
+      --   mul_x2_r <= (others=>'0');
+
       elsif mu_opcode_in=mu_opcode_assign_raw_c or
          mu_opcode_in=mu_opcode_assign_c or
          mu_opcode_in=mu_opcode_shla_c or
@@ -345,27 +388,35 @@ end process;
 process(reset_in,clock_in)
 begin
     if reset_in = '0' then
-        add_sub_r <= '0';
+         add_sub_r <= '0';
 
-        xreg_r <= (others=>'0');
-        xreg_rr <= (others=>'0');        
-        xreg_rrr <= (others=>'0');        
-        xreg_rrrr <= (others=>'0');        
+         xreg_r <= (others=>'0');
+         xreg_rr <= (others=>'0');        
+         xreg_rrr <= (others=>'0');        
+         xreg_rrrr <= (others=>'0');        
 
-        mu_opcode_r <= (others=>'0');
-        mu_opcode_rr <= (others=>'0');        
-        mu_opcode_rrr <= (others=>'0');
-        mu_opcode_rrrr <= (others=>'0');
-        mu_opcode_rrrrr <= (others=>'0');
-        mu_opcode_rrrrrr <= (others=>'0');
- 
-        x1_r <= (others=>'0');
-        x2_r <= (others=>'0');
-        x_scalar_r <= (others=>'0');
+         mu_opcode_r <= (others=>'0');
+         mu_opcode_rr <= (others=>'0');        
+         mu_opcode_rrr <= (others=>'0');
+         mu_opcode_rrrr <= (others=>'0');
+         mu_opcode_rrrrr <= (others=>'0');
+         mu_opcode_rrrrrr <= (others=>'0');
 
-        y_add_r <= (others=>'0');
+         x1_r <= (others=>'0');
+         x2_r <= (others=>'0');
+         x_scalar_r <= (others=>'0');
 
-        y_shift_r <= (others=>'0');
+         x1_rr <= (others=>'0');
+         x1_rrr <= (others=>'0');
+         x1_rrrr <= (others=>'0');
+         
+         x2_rr <= (others=>'0');
+         x2_rrr <= (others=>'0');
+         x2_rrrr <= (others=>'0');
+
+         y_add_r <= (others=>'0');
+
+         y_shift_r <= (others=>'0');
     else
         if clock_in'event and clock_in='1' then
 
@@ -379,6 +430,16 @@ begin
             x1_r <= x1_in;
             x2_r <= x2_in;
             x_scalar_r <= x_scalar_in;
+
+            -- Extended pipeline for operands (needed for max/min operations)
+            x1_rr <= x1_r;
+            x1_rrr <= x1_rr;
+            x1_rrrr <= x1_rrr;
+
+            x2_rr <= x2_r;
+            x2_rrr <= x2_rr;
+            x2_rrrr <= x2_rrr;
+
             xreg_r <= xreg_in;                     
             y_add_r <= y_add;
             y_shift_r <= y_shift;
@@ -391,11 +452,18 @@ begin
                case mu_opcode_r is
                   when mu_opcode_shla_c|mu_opcode_shra_c =>
                      xreg_rr <= std_logic_vector(resize(signed(xreg_r),shift_width_c));
+                  
+                  -- NEW: Element-wise multiply, max, min - no accumulation
+                  when mu_opcode_mul_elem_c =>     -- |mu_opcode_max_c|mu_opcode_min_c
+                     xreg_rr <= (others=>'0');
+
                   when mu_opcode_mul_c|mu_opcode_shl_c|mu_opcode_shr_c =>
                      xreg_rr <= (others=>'0');
+
                   when mu_opcode_assign_raw_c|mu_opcode_assign_c|mu_opcode_lsb4_c|mu_opcode_msb4_c=>
                      xreg_rr(register_width_c-1 downto 0) <= x1_r;
                      xreg_rr(accumulator_width_c-1 downto register_width_c) <= (others=>x1_r(register_width_c-1));
+                     
                   when others=>
                      xreg_rr(register_width_c-1 downto 0) <= x1_r;
                      xreg_rr(accumulator_width_c-1 downto register_width_c) <= (others=>x1_r(register_width_c-1));
@@ -406,10 +474,16 @@ begin
                 add_sub_r <= not mu_opcode_r(fm_neg_c);
             else
                 case mu_opcode_r is
-                    when mu_opcode_add_c =>
+                     when mu_opcode_add_c =>
                         add_sub_r <= '1';
-                    when mu_opcode_sub_c =>
+                     
+                     -- NEW: Max/Min operations need subtraction to compare
+                     when mu_opcode_max_c | mu_opcode_min_c =>
+                        add_sub_r <= '0';  -- Force subtraction (x1 - x2)
+
+                     when mu_opcode_sub_c =>
                         add_sub_r <= '0';
+
                     when mu_opcode_cmp_lt_c | 
                         mu_opcode_cmp_le_c |
                         mu_opcode_cmp_gt_c |

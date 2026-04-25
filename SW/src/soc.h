@@ -59,9 +59,18 @@
 
 #define APB_UART_WRITE_AVAIL  18 
 
-#define APB_TIME_GET          19 
+#define APB_TIME_GET          19
 
 #define APB_TIME2_GET         20
+
+// UART1 (CAN bridge) register map
+#define APB_UART1_READ        21
+
+#define APB_UART1_WRITE       22
+
+#define APB_UART1_READ_AVAIL  23
+
+#define APB_UART1_WRITE_AVAIL 24
 
 
 // Flush data cache with VexRiscv
@@ -102,6 +111,15 @@ void UartWrite(uint8_t ch);
 int UartReadAvailable();
 
 int UartWriteAvailable();
+
+// UART1 (CAN bridge) driver functions
+uint8_t Uart1Read();
+
+void Uart1Write(uint8_t ch);
+
+int Uart1ReadAvailable();
+
+int Uart1WriteAvailable();
 #ifdef __cplusplus
 }
 #endif
